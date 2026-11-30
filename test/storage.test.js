@@ -33,3 +33,21 @@ test('installation replacement is atomic and user files get distinct DOS names',
   assert.match(buildDosboxConf({exe:'TC/BIN/TC.EXE',dir:'TC/BIN'}, dosMap[0].dosPath), /TC\.EXE \\WORK\\/);
   await wipeAll();
 });
+
+test('nested GitHub-style installations are mapped to a DOS-friendly TC directory', async () => {
+  const { normalizeInstallation } = await import('../src/install.js');
+  const entries = [
+    { path: 'project/prebuilts/turbocpp/BIN/TC.EXE', data },
+    { path: 'project/prebuilts/turbocpp/INCLUDE/STDIO.H', data },
+    { path: 'project/README.md', data },
+  ];
+  const normalized = normalizeInstallation(entries);
+  assert.deepEqual(normalized.map(e => e.path), ['TC/BIN/TC.EXE', 'TC/INCLUDE/STDIO.H']);
+  assert.equal(validateTcEntries(normalized).exe, 'TC/BIN/TC.EXE');
+  assert.throws(() => normalizeInstallation([...entries, {path: 'other/BIN/TC.EXE', data}]), /More than one/);
+});
+
+test('folder selection preserves relative paths', async () => {
+  const entries = await readInstallFiles([{name:'TC.EXE', webkitRelativePath:'Turbo/BIN/TC.EXE', arrayBuffer:async () => data}]);
+  assert.equal(entries[0].path, 'Turbo/BIN/TC.EXE');
+});

@@ -54,6 +54,20 @@ export function validateTcEntries(entries) {
   return { ok: true, exe, dir, count: entries.length, bytes: total };
 }
 
+// Strip archive wrappers (such as a GitHub checkout's prebuilts/turbocpp)
+// and put the installed tree under C:\\TC, rather than asking DOS to cd
+// through long host directory names. Do not merge multiple installations.
+export function normalizeInstallation(entries) {
+  const candidates = entries.filter(e => /(?:^|\/)BIN\/TC\.EXE$/i.test(e.path));
+  if (candidates.length > 1) throw new Error('More than one BIN/TC.EXE was found. Choose a ZIP containing one installation.');
+  if (!candidates.length) return entries;
+  const exe = candidates[0].path;
+  const prefix = exe.slice(0, -'BIN/TC.EXE'.length);
+  return entries
+    .filter(e => e.path.toUpperCase().startsWith(prefix.toUpperCase()))
+    .map(e => ({ ...e, path: `TC/${e.path.slice(prefix.length)}` }));
+}
+
 // Read File[] (or a single ZIP File) into validated entries.
 export async function readInstallFiles(fileList, onProgress) {
   const files = [...fileList];
@@ -79,7 +93,7 @@ export async function readInstallFiles(fileList, onProgress) {
       }
     } else {
       const data = await file.arrayBuffer();
-      entries.push({ path: file.name, data });
+      entries.push({ path: file.webkitRelativePath || file.name, data });
       total += data.byteLength;
       if (onProgress) onProgress(entries.length, files.length);
     }
@@ -88,7 +102,13 @@ export async function readInstallFiles(fileList, onProgress) {
 }
 
 export async function installTurboCpp(fileList, onProgress) {
-  const entries = await readInstallFiles(fileList, onProgress);
+  const rawEntries = await readInstallFiles(fileList, onProgress);
+  // Validate before trimming wrapper directories, too: nothing outside the
+  // chosen tree may smuggle a traversal path into an installation archive.
+  for (const e of rawEntries) {
+    if (!isSafeDosPath(e.path)) throw new Error(`Unsafe path in archive: ${e.path}`);
+  }
+  const entries = normalizeInstallation(rawEntries);
   const check = validateTcEntries(entries);
   if (!check.ok) throw new Error(check.reason);
   const info = {
