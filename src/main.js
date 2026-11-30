@@ -897,6 +897,18 @@ async function init() {
     handleInstallFiles(e.target.files);
     e.target.value = '';
   });
+  $('install-folder-btn').addEventListener('click', () => {
+    const input = $('install-folder-input');
+    if (!('webkitdirectory' in input)) {
+      toast('Folder selection is not supported by this browser. Choose a ZIP instead.', 'err');
+      return;
+    }
+    input.click();
+  });
+  $('install-folder-input').addEventListener('change', (e) => {
+    handleInstallFiles(e.target.files);
+    e.target.value = '';
+  });
   drop.addEventListener('dragover', (e) => {
     e.preventDefault();
     drop.classList.add('dragging');

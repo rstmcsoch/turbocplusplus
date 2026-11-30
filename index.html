@@ -193,14 +193,16 @@
             <p>Turbo C++ is a copyrighted Borland product, so this website does not include its files. Import your own legally obtained Turbo C++ 3.0 installation files once — they stay in this browser on this device and are never uploaded.</p>
             <ol class="install-steps">
               <li>Obtain a legal copy of Turbo C++ 3.0 (for example from your original media or a licensed archive).</li>
-              <li>Choose the installation <strong>.zip</strong> (or the installation files) below.</li>
-              <li>We verify it contains <code>TC.EXE</code>, store it locally, and start the real IDE.</li>
+              <li>Choose a ZIP or folder containing the installed DOS files, including <code>BIN/TC.EXE</code>, libraries and headers. A Windows setup EXE alone is not an installed DOS copy.</li>
+              <li>The files are stored locally on this device; the emulator then attempts to start the IDE.</li>
             </ol>
             <div id="install-dropzone" class="dropzone" tabindex="0" role="button" aria-label="Choose Turbo C++ installation files">
               <svg viewBox="0 0 24 24" width="28" height="28" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M17 8l-5-5-5 5M12 3v12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
               <span>Drop Turbo C++ files here, or click to choose</span>
               <small>ZIP archive or installation files (.EXE, .LIB, .H, .TPL, .CFG, …)</small>
             </div>
+            <button id="install-folder-btn" class="btn-pill btn-ghost" type="button">Choose installation folder</button>
+            <p class="install-legal">ZIPs containing an installation inside nested folders are supported. Folder selection depends on your browser; use a ZIP if unavailable.</p>
             <p id="install-status" class="install-status" role="status" aria-live="polite"></p>
             <progress id="install-progress" max="100" value="0" hidden></progress>
             <p class="install-legal">Files are kept in this browser only. Do not upload files you do not have the right to use. Turbo C++ is a trademark of Borland.</p>
@@ -347,6 +349,7 @@
     </dialog>
 
     <input type="file" id="install-file-input" hidden multiple />
+    <input type="file" id="install-folder-input" hidden webkitdirectory multiple />
     <input type="file" id="home-file-input" hidden multiple accept=".cpp,.c,.h,.hpp,.prj,.zip" />
     <input type="file" id="ide-file-input" hidden multiple accept=".cpp,.c,.h,.hpp,.prj,.zip" />
     <input type="file" id="restore-file-input" hidden accept=".zip" />
