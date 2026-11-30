@@ -17,4 +17,4 @@ npm run dev
 
 This is a work in progress, not a verified replacement for a native Turbo C++ installation. End-to-end IDE operation, keyboard routing, mobile input, offline use, persistence and compilation have not been verified with an actual Turbo C++ installation. In particular, Turbo C++ editor buffers must be saved inside the guest (F2) before the wrapper can sync files from the emulated disk. Browser storage can be evicted; export backups regularly. The home screen retains a running IDE only while the page remains open; it is not a CPU/RAM snapshot.
 
-The app does not upload user-provided installation files or source files. Import only files you have the right to use. Vercel deployment is configured but has not been performed.
+The app does not upload user-provided installation files or source files. Import only files you have the right to use. The main branch is connected to Vercel and deployed at https://turbocplusplus.vercel.app. Run `npm test` for installation validation and IndexedDB storage regression tests.

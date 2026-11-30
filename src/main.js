@@ -23,7 +23,7 @@ const $ = (id) => document.getElementById(id);
 const state = {
   os: 'windows',
   theme: 'dark',
-  vkbPref: 'auto',
+  vkbPref: 'off',
   vkbVisible: false,
   props: null,
   dosMap: [],
@@ -606,6 +606,7 @@ function hideError() {
 }
 
 async function openFile(id) {
+  if (state.props && !(await confirmDialog('Opening another recent file restarts Turbo C++. Save all editor buffers with F2 first. Continue?'))) return;
   const rec = await touchOpened(id);
   if (!rec) return;
   state.pendingOpenId = id;
@@ -719,10 +720,11 @@ async function restartIde() {
   if (state.booting || !state.props) return;
   const info = await getInstallInfo();
   if (!info) return;
+  if (!(await confirmDialog('Restarting closes the current Turbo C++ session. Save all editor buffers with F2 first. Continue?'))) return;
   state.booting = true;
   showLoading('Restarting emulator…', 20);
   try {
-    await syncFromEmulator().catch(() => {});
+    await syncFromEmulator();
     await stopEmulator(state.props);
     state.props = null;
     $('emu-mount').innerHTML = '';
@@ -741,6 +743,14 @@ function applyVkbVisibility() {
   state.vkbVisible = show;
   $('vkb-dock').hidden = !show;
   $('vkb-toggle-btn').setAttribute('aria-pressed', String(show));
+}
+
+function setVkbPreference(pref) {
+  state.vkbPref = pref;
+  $('settings-vkb').value = pref;
+  if (pref === 'off') state.vkb?.releaseSticky();
+  applyVkbVisibility();
+  setMeta('vkbPref', pref).catch(() => toast('Keyboard preference could not be saved.', 'err'));
 }
 
 // ---------- install panel ----------
@@ -845,9 +855,7 @@ async function init() {
   });
   $('export-btn').addEventListener('click', exportProjectZip);
   $('vkb-toggle-btn').addEventListener('click', () => {
-    state.vkbVisible = !state.vkbVisible;
-    $('vkb-dock').hidden = !state.vkbVisible;
-    $('vkb-toggle-btn').setAttribute('aria-pressed', String(state.vkbVisible));
+    setVkbPreference(state.vkbVisible ? 'off' : 'on');
     if (state.vkbVisible) setTimeout(focusEmulator, 200);
   });
   $('fullscreen-btn').addEventListener('click', async () => {
@@ -869,7 +877,11 @@ async function init() {
   $('ide-help-btn').addEventListener('click', () => $('help-dialog').showModal());
 
   // Virtual keyboard + physical-key routing (installed once)
-  state.vkb = createVirtualKeyboard($('vkb-dock'));
+  state.vkb = createVirtualKeyboard($('vkb-keys'));
+  $('vkb-close-btn').addEventListener('click', () => {
+    setVkbPreference('off');
+    focusEmulator();
+  });
   installKeyRouting({ onWrapperSave: () => saveNow() });
 
   // Install panel
@@ -913,15 +925,7 @@ async function init() {
   // Settings
   $('settings-theme').addEventListener('change', (e) => { state.theme = e.target.value; saveTheme(state.theme); });
   $('settings-os').addEventListener('change', (e) => saveOs(e.target.value));
-  $('settings-vkb').addEventListener('change', async (e) => {
-    state.vkbPref = e.target.value;
-    try {
-      await setMeta('vkbPref', state.vkbPref);
-    } catch {
-      /* ignore */
-    }
-    applyVkbVisibility();
-  });
+  $('settings-vkb').addEventListener('change', (e) => setVkbPreference(e.target.value));
   $('settings-backup').addEventListener('click', downloadBackup);
   $('settings-restore').addEventListener('click', () => $('restore-file-input').click());
   $('restore-file-input').addEventListener('change', (e) => {
@@ -930,6 +934,19 @@ async function init() {
   });
   $('settings-reinstall').addEventListener('click', async () => {
     $('settings-dialog').close();
+    if (state.props) {
+      if (!(await confirmDialog('Replacing the installation closes the current session. Save all editor buffers with F2 first. Continue?'))) return;
+      try {
+        await syncFromEmulator();
+        stopAutosave();
+        await stopEmulator(state.props);
+        state.props = null;
+        $('emu-mount').innerHTML = '';
+      } catch (err) {
+        toast(`Could not sync before replacing: ${err.message}`, 'err');
+        return;
+      }
+    }
     setState('ide');
     $('install-panel').hidden = false;
     $('install-status').textContent = 'Choose a new Turbo C++ installation to replace the current one.';

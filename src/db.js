@@ -41,9 +41,14 @@ function tx(storeNames, mode, fn) {
         const t = db.transaction(storeNames, mode);
         const stores = storeNames.map((n) => t.objectStore(n));
         let result;
-        const done = fn(stores, (v) => {
-          result = v;
-        });
+        let done;
+        try {
+          done = fn(stores, (v) => { result = v; });
+        } catch (err) {
+          t.abort();
+          reject(err);
+          return;
+        }
         t.oncomplete = () => resolve(result);
         t.onerror = () => reject(t.error);
         t.onabort = () => reject(t.error || new Error('IndexedDB transaction aborted'));
@@ -119,6 +124,16 @@ export async function getMeta(key) {
 export async function setMeta(key, value) {
   return tx(['meta'], 'readwrite', ([m]) => {
     m.put({ key, value });
+  });
+}
+
+// Replace installation and its metadata in one transaction so a quota or
+// write failure cannot destroy an existing installation.
+export async function replaceTcInstallation(entries, info) {
+  return tx(['tcFiles', 'meta'], 'readwrite', ([files, meta]) => {
+    files.clear();
+    for (const entry of entries) files.put(entry);
+    meta.put({ key: 'tcInstalled', value: info });
   });
 }
 
