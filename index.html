@@ -1,0 +1,352 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <title>Turbo C++ Online — by DYPOL LABS</title>
+    <meta name="description" content="Your classic Turbo C++ development environment, directly in your browser. Authentic Turbo C++ 3.0 running in DOSBox via js-dos. A product by DYPOL LABS." />
+    <meta name="theme-color" content="#0B0D10" />
+    <meta name="application-name" content="Turbo C++ Online" />
+    <meta name="author" content="DYPOL LABS" />
+    <link rel="manifest" href="/manifest.webmanifest" />
+    <link rel="icon" type="image/svg+xml" href="/icons/icon.svg" />
+    <link rel="apple-touch-icon" href="/icons/icon.svg" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  </head>
+  <body data-state="home" data-theme="dark" data-os="windows">
+    <!-- ================= HOME STATE ================= -->
+    <div id="app-home">
+      <header class="site-header">
+        <div class="header-inner">
+          <div class="brand">
+            <span class="brand-mark" aria-hidden="true">
+              <svg viewBox="0 0 32 32" width="28" height="28"><rect x="2" y="2" width="28" height="28" rx="9" fill="currentColor" opacity="0.14"/><path d="M9 10h14v3h-5.5v11h-3V13H9z" fill="currentColor"/><path d="M18 18h5v3h-5z" fill="currentColor" opacity="0.55"/></svg>
+            </span>
+            <span class="brand-text">
+              <strong>Turbo C++</strong>
+              <small>Online IDE</small>
+            </span>
+          </div>
+          <nav class="header-actions" aria-label="Site controls">
+            <label class="os-picker">
+              <span class="sr-only">Device / OS profile</span>
+              <select id="os-select" aria-label="Device or operating system">
+                <option value="windows">Windows</option>
+                <option value="macos">macOS</option>
+                <option value="linux">Linux</option>
+                <option value="android">Android</option>
+                <option value="ios">iOS</option>
+                <option value="ipados">iPadOS</option>
+                <option value="chromeos">ChromeOS</option>
+                <option value="other">Other</option>
+              </select>
+            </label>
+            <button id="theme-toggle" class="icon-btn" type="button" aria-label="Toggle dark / light theme" title="Toggle theme">
+              <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3 7 7 0 0 0 21 12.8z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>
+            </button>
+            <button id="settings-btn" class="icon-btn" type="button" aria-label="Settings" title="Settings">
+              <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><circle cx="12" cy="12" r="3.2" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M19.4 15a1.7 1.7 0 0 0 .34 1.87l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.7 1.7 0 0 0-1.87-.34 1.7 1.7 0 0 0-1 1.55V21a2 2 0 1 1-4 0v-.09a1.7 1.7 0 0 0-1-1.55 1.7 1.7 0 0 0-1.87.34l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.7 1.7 0 0 0 4.6 15a1.7 1.7 0 0 0-1.55-1H3a2 2 0 1 1 0-4h.09a1.7 1.7 0 0 0 1.55-1 1.7 1.7 0 0 0-.34-1.87l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.7 1.7 0 0 0 9 4.6a1.7 1.7 0 0 0 1-1.55V3a2 2 0 1 1 4 0v.09a1.7 1.7 0 0 0 1 1.55 1.7 1.7 0 0 0 1.87-.34l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.7 1.7 0 0 0 19.4 9c.24.6.86 1 1.51 1H21a2 2 0 1 1 0 4h-.09a1.7 1.7 0 0 0-1.51 1z" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>
+            </button>
+            <button id="help-btn" class="icon-btn" type="button" aria-label="Help and keyboard shortcuts" title="Help">
+              <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M9.2 9a2.8 2.8 0 0 1 5.5.7c0 1.8-2.7 2.2-2.7 3.8" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><circle cx="12" cy="17" r="1.1" fill="currentColor"/></svg>
+            </button>
+          </nav>
+        </div>
+      </header>
+
+      <main class="home-main">
+        <section class="hero" aria-labelledby="hero-title">
+          <p class="eyebrow">A product by DYPOL LABS</p>
+          <h1 id="hero-title">Turbo C++ Online</h1>
+          <p class="hero-sub">Your classic Turbo C++ development environment, directly in your browser.</p>
+          <button id="open-ide-btn" class="btn-primary btn-hero" type="button">
+            <span class="btn-label">OPEN TURBO C++</span>
+            <span class="btn-spinner" aria-hidden="true"></span>
+          </button>
+          <p id="open-ide-status" class="open-status" role="status" aria-live="polite"></p>
+          <p class="hero-note" id="hero-note"></p>
+        </section>
+
+        <section class="panel" aria-labelledby="recent-title">
+          <div class="panel-head">
+            <h2 id="recent-title">Your Recent Files</h2>
+            <div class="panel-tools">
+              <input id="recent-search" type="search" placeholder="Search files…" aria-label="Search recent files" />
+              <select id="recent-sort" aria-label="Sort recent files">
+                <option value="opened">Recently opened</option>
+                <option value="modified">Recently modified</option>
+                <option value="name">Name (A–Z)</option>
+                <option value="size">Size</option>
+              </select>
+              <button id="new-file-btn" class="btn-pill" type="button">+ New file</button>
+              <button id="import-btn-home" class="btn-pill btn-ghost" type="button">Import</button>
+            </div>
+          </div>
+          <p class="panel-sub" id="recent-count" role="status"></p>
+          <ul id="recent-list" class="recent-list"></ul>
+          <div id="recent-empty" class="empty-state" hidden>
+            <svg viewBox="0 0 64 64" width="56" height="56" aria-hidden="true"><rect x="12" y="6" width="40" height="52" rx="8" fill="none" stroke="currentColor" stroke-width="2.5"/><path d="M22 22h20M22 30h20M22 38h12" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/></svg>
+            <p><strong>No files yet.</strong></p>
+            <p>Create your first C++ file, or import existing source files. Everything stays in this browser on this device.</p>
+            <button class="btn-pill" type="button" id="empty-new-file-btn">Create your first file</button>
+          </div>
+          <div class="panel-foot">
+            <button id="recent-all-toggle" class="btn-link" type="button" aria-expanded="false">Show all files</button>
+            <span id="storage-usage" class="storage-usage" role="status"></span>
+          </div>
+          <p class="honest-note">Your projects are stored locally in this browser on this device. Clearing browser site data or using private browsing may remove them. Export backups to keep another copy.</p>
+        </section>
+
+        <section class="panel" aria-labelledby="shortcuts-title">
+          <div class="panel-head">
+            <h2 id="shortcuts-title">Keyboard Shortcuts &amp; Navigation</h2>
+            <div class="panel-tools">
+              <input id="shortcut-search" type="search" placeholder="Filter shortcuts…" aria-label="Filter shortcuts" />
+            </div>
+          </div>
+          <p class="panel-sub">Verified against the original Turbo C++ 3.0 documentation. Guest (Turbo C++) keys always take priority over emulator and browser keys while the IDE has focus.</p>
+          <p class="panel-sub" id="shortcut-count" role="status"></p>
+          <div id="shortcut-sections" class="shortcut-sections"></div>
+        </section>
+
+        <section class="panel" aria-labelledby="about-title">
+          <h2 id="about-title">About this project</h2>
+          <p>Turbo C++ Online runs the <strong>authentic Turbo C++ 3.0</strong> compiler, linker, editor and debugger inside a DOSBox-compatible browser emulator (js-dos). It is not a re-implementation with a modern compiler — the original Borland environment executes for real.</p>
+          <p>Turbo C++ is a copyrighted Borland product. This website does not redistribute its binaries. On first launch you will be asked to import your own legally obtained Turbo C++ 3.0 installation files; they stay in this browser and are never uploaded.</p>
+          <p>Turbo C++ and DOSBox are trademarks of their respective owners. This is an independent project by DYPOL LABS and is not affiliated with or endorsed by Borland.</p>
+        </section>
+      </main>
+
+      <footer class="site-footer">
+        <p>© 2026 DYPOL LABS. All rights reserved.</p>
+        <p class="footer-sub">Turbo C++ Online — independent browser-based project. Turbo C++ is a trademark of Borland; DOSBox is a trademark of the DOSBox project.</p>
+        <p class="footer-status"><span id="online-status" role="status">Online</span> · <span id="footer-storage"></span></p>
+      </footer>
+    </div>
+
+    <!-- ================= IDE STATE ================= -->
+    <div id="app-ide" hidden>
+      <div class="ide-toolbar" role="toolbar" aria-label="Website controls (not part of Turbo C++)">
+        <button id="exit-btn" class="tool-btn tool-danger" type="button" title="Exit IDE (session is preserved)">
+          <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M16 17l5-5-5-5M21 12H9" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          <span>Exit</span>
+        </button>
+        <span title="Press F2 in Turbo C++ to save the editor buffer before syncing" id="autosave-status" class="autosave-status" role="status" aria-live="polite">Ready</span>
+        <button id="save-now-btn" class="tool-btn" type="button" title="Save now (sync emulator files to local storage)">
+          <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M17 21v-8H7v8M7 3v5h8" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>
+          <span>Save</span>
+        </button>
+        <button id="recent-btn" class="tool-btn" type="button" title="Open recent files (exits to home list)">
+          <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M3 3v5h5M12 7v5l3 3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          <span>Recent</span>
+        </button>
+        <button id="import-btn" class="tool-btn" type="button" title="Import source files into the emulator">
+          <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M17 8l-5-5-5 5M12 3v12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          <span>Import</span>
+        </button>
+        <button id="export-btn" class="tool-btn" type="button" title="Export project as ZIP">
+          <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          <span>Export</span>
+        </button>
+        <span class="tool-sep" aria-hidden="true"></span>
+        <button id="vkb-toggle-btn" class="tool-btn" type="button" aria-pressed="false" title="Show / hide virtual keyboard">
+          <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><rect x="2" y="6" width="20" height="12" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M6 10h.01M10 10h.01M14 10h.01M18 10h.01M6 14h.01M18 14h.01M9 14h6" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+          <span>Keyboard</span>
+        </button>
+        <button id="fullscreen-btn" class="tool-btn" type="button" title="Fullscreen">
+          <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M8 3H5a2 2 0 0 0-2 2v3M16 3h3a2 2 0 0 1 2 2v3M8 21H5a2 2 0 0 1-2-2v-3M16 21h3a2 2 0 0 0 2-2v-3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+          <span>Full</span>
+        </button>
+        <label class="tool-select">
+          <span class="sr-only">Display scaling</span>
+          <select id="scale-select" aria-label="Display scaling">
+            <option value="Fit">Fit</option>
+            <option value="AsIs">1×</option>
+            <option value="5/4">5:4</option>
+            <option value="4/3">4:3</option>
+            <option value="16/10">16:10</option>
+            <option value="16/9">16:9</option>
+          </select>
+        </label>
+        <button id="restart-btn" class="tool-btn" type="button" title="Restart emulator">
+          <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M21 12a9 9 0 1 1-2.6-6.4L21 8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M21 3v5h-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          <span>Restart</span>
+        </button>
+        <button id="ide-settings-btn" class="tool-btn" type="button" title="Settings">
+          <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><circle cx="12" cy="12" r="3.2" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M19.4 15a1.7 1.7 0 0 0 .34 1.87l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.7 1.7 0 0 0-1.87-.34 1.7 1.7 0 0 0-1 1.55V21a2 2 0 1 1-4 0v-.09a1.7 1.7 0 0 0-1-1.55 1.7 1.7 0 0 0-1.87.34l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.7 1.7 0 0 0 4.6 15a1.7 1.7 0 0 0-1.55-1H3a2 2 0 1 1 0-4h.09a1.7 1.7 0 0 0 1.55-1 1.7 1.7 0 0 0-.34-1.87l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.7 1.7 0 0 0 9 4.6a1.7 1.7 0 0 0 1-1.55V3a2 2 0 1 1 4 0v.09a1.7 1.7 0 0 0 1 1.55 1.7 1.7 0 0 0 1.87-.34l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.7 1.7 0 0 0 19.4 9c.24.6.86 1 1.51 1H21a2 2 0 1 1 0 4h-.09a1.7 1.7 0 0 0-1.51 1z" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>
+          <span>Settings</span>
+        </button>
+        <button id="ide-help-btn" class="tool-btn" type="button" title="Help">
+          <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M9.2 9a2.8 2.8 0 0 1 5.5.7c0 1.8-2.7 2.2-2.7 3.8" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><circle cx="12" cy="17" r="1.1" fill="currentColor"/></svg>
+          <span>Help</span>
+        </button>
+      </div>
+
+      <div class="ide-stage">
+        <div id="emu-mount" class="emu-mount" aria-label="Turbo C++ emulator screen"></div>
+
+        <div id="install-panel" class="install-panel" hidden>
+          <div class="install-card">
+            <h2>Install Turbo C++ 3.0</h2>
+            <p>Turbo C++ is a copyrighted Borland product, so this website does not include its files. Import your own legally obtained Turbo C++ 3.0 installation files once — they stay in this browser on this device and are never uploaded.</p>
+            <ol class="install-steps">
+              <li>Obtain a legal copy of Turbo C++ 3.0 (for example from your original media or a licensed archive).</li>
+              <li>Choose the installation <strong>.zip</strong> (or the installation files) below.</li>
+              <li>We verify it contains <code>TC.EXE</code>, store it locally, and start the real IDE.</li>
+            </ol>
+            <div id="install-dropzone" class="dropzone" tabindex="0" role="button" aria-label="Choose Turbo C++ installation files">
+              <svg viewBox="0 0 24 24" width="28" height="28" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M17 8l-5-5-5 5M12 3v12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              <span>Drop Turbo C++ files here, or click to choose</span>
+              <small>ZIP archive or installation files (.EXE, .LIB, .H, .TPL, .CFG, …)</small>
+            </div>
+            <p id="install-status" class="install-status" role="status" aria-live="polite"></p>
+            <progress id="install-progress" max="100" value="0" hidden></progress>
+            <p class="install-legal">Files are kept in this browser only. Do not upload files you do not have the right to use. Turbo C++ is a trademark of Borland.</p>
+            <button id="install-back-btn" class="btn-link" type="button">← Back to home</button>
+          </div>
+        </div>
+
+        <div id="ide-loading" class="ide-loading" hidden>
+          <div class="loading-card">
+            <div class="loading-spinner" aria-hidden="true"></div>
+            <p id="ide-loading-step" role="status" aria-live="polite">Starting…</p>
+            <progress id="ide-loading-bar" max="100" value="0"></progress>
+          </div>
+        </div>
+
+        <div id="ide-error" class="ide-error" hidden>
+          <div class="error-card">
+            <h2>Could not start Turbo C++</h2>
+            <p id="ide-error-msg" role="alert"></p>
+            <div class="error-actions">
+              <button id="ide-error-retry" class="btn-pill" type="button">Try again</button>
+              <button id="ide-error-home" class="btn-pill btn-ghost" type="button">Back to home</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div id="vkb-dock" class="vkb-dock" hidden></div>
+    </div>
+
+    <!-- ================= DIALOGS ================= -->
+    <dialog id="settings-dialog" class="dialog" aria-labelledby="settings-title">
+      <form method="dialog" class="dialog-card">
+        <div class="dialog-head">
+          <h2 id="settings-title">Settings</h2>
+          <button class="icon-btn" value="close" aria-label="Close settings" formnovalidate>
+            <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+          </button>
+        </div>
+        <div class="dialog-body">
+          <label class="field">
+            <span>Theme</span>
+            <select id="settings-theme">
+              <option value="dark">Dark</option>
+              <option value="light">Light</option>
+            </select>
+          </label>
+          <label class="field">
+            <span>Device / OS profile</span>
+            <select id="settings-os">
+              <option value="windows">Windows</option>
+              <option value="macos">macOS</option>
+              <option value="linux">Linux</option>
+              <option value="android">Android</option>
+              <option value="ios">iOS</option>
+              <option value="ipados">iPadOS</option>
+              <option value="chromeos">ChromeOS</option>
+              <option value="other">Other</option>
+            </select>
+          </label>
+          <label class="field">
+            <span>Virtual keyboard</span>
+            <select id="settings-vkb">
+              <option value="auto">Auto (show on touch devices)</option>
+              <option value="on">Always show in IDE</option>
+              <option value="off">Never show</option>
+            </select>
+          </label>
+          <div class="field">
+            <span>Local storage</span>
+            <p id="settings-storage" class="field-note" role="status"></p>
+            <div class="field-actions">
+              <button id="settings-backup" class="btn-pill btn-ghost" type="button">Download backup (ZIP)</button>
+              <button id="settings-restore" class="btn-pill btn-ghost" type="button">Restore backup…</button>
+            </div>
+          </div>
+          <div class="field">
+            <span>Turbo C++ installation</span>
+            <p id="settings-tcinfo" class="field-note" role="status"></p>
+            <div class="field-actions">
+              <button id="settings-reinstall" class="btn-pill btn-ghost" type="button">Replace installation…</button>
+              <button id="settings-remove-tc" class="btn-pill btn-ghost" type="button">Remove installation</button>
+            </div>
+          </div>
+          <div class="field">
+            <span>Danger zone</span>
+            <div class="field-actions">
+              <button id="settings-wipe" class="btn-pill btn-danger" type="button">Delete all local files</button>
+            </div>
+          </div>
+          <p class="honest-note">Your projects are stored locally in this browser on this device. Clearing browser site data or using private browsing may remove them. Export backups to keep another copy.</p>
+        </div>
+      </form>
+    </dialog>
+
+    <dialog id="help-dialog" class="dialog" aria-labelledby="help-title">
+      <form method="dialog" class="dialog-card dialog-wide">
+        <div class="dialog-head">
+          <h2 id="help-title">Help &amp; Keyboard Shortcuts</h2>
+          <button class="icon-btn" value="close" aria-label="Close help" formnovalidate>
+            <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+          </button>
+        </div>
+        <div class="dialog-body">
+          <input id="help-search" type="search" placeholder="Filter shortcuts…" aria-label="Filter shortcuts" />
+          <div id="help-content" class="shortcut-sections"></div>
+        </div>
+      </form>
+    </dialog>
+
+    <dialog id="file-dialog" class="dialog" aria-labelledby="file-dialog-title">
+      <form method="dialog" class="dialog-card">
+        <div class="dialog-head"><h2 id="file-dialog-title">Rename file</h2></div>
+        <div class="dialog-body">
+          <label class="field">
+            <span>File name</span>
+            <input id="file-dialog-input" type="text" autocomplete="off" />
+          </label>
+          <div class="dialog-actions">
+            <button id="file-dialog-cancel" class="btn-pill btn-ghost" value="cancel" formnovalidate type="button">Cancel</button>
+            <button id="file-dialog-ok" class="btn-pill" value="ok" type="button">Save</button>
+          </div>
+        </div>
+      </form>
+    </dialog>
+
+    <dialog id="confirm-dialog" class="dialog" aria-labelledby="confirm-title">
+      <form method="dialog" class="dialog-card">
+        <div class="dialog-head"><h2 id="confirm-title">Please confirm</h2></div>
+        <div class="dialog-body">
+          <p id="confirm-msg"></p>
+          <div class="dialog-actions">
+            <button id="confirm-cancel" class="btn-pill btn-ghost" value="cancel" formnovalidate type="button">Cancel</button>
+            <button id="confirm-ok" class="btn-pill btn-danger" value="ok" type="button">Confirm</button>
+          </div>
+        </div>
+      </form>
+    </dialog>
+
+    <input type="file" id="install-file-input" hidden multiple />
+    <input type="file" id="home-file-input" hidden multiple accept=".cpp,.c,.h,.hpp,.prj,.zip" />
+    <input type="file" id="ide-file-input" hidden multiple accept=".cpp,.c,.h,.hpp,.prj,.zip" />
+    <input type="file" id="restore-file-input" hidden accept=".zip" />
+
+    <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>
