@@ -8,6 +8,7 @@
     "postinstall": "node scripts/copy-emulators.mjs",
     "dev": "vite",
     "build": "vite build",
+    "test": "node --test test/*.test.js",
     "preview": "vite preview --host 0.0.0.0 --port 4173"
   },
   "dependencies": {
@@ -15,6 +16,7 @@
     "jszip": "^3.10.1"
   },
   "devDependencies": {
+    "fake-indexeddb": "^6.2.8",
     "vite": "^8.4.0"
   }
 }

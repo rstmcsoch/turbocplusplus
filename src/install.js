@@ -7,7 +7,7 @@
 // into the DOSBox virtual filesystem on every boot.
 
 import JSZip from 'jszip';
-import { listTcFiles, putTcFiles, clearTcFiles, getMeta, setMeta, listFiles } from './db.js';
+import { listTcFiles, replaceTcInstallation, getMeta, listFiles } from './db.js';
 
 const EXE_NAMES = ['TC.EXE'];
 const MAX_TOTAL_BYTES = 64 * 1024 * 1024; // sanity cap for browser storage
@@ -23,8 +23,13 @@ export function isSafeDosPath(p) {
 export function validateTcEntries(entries) {
   // entries: [{ path, data: ArrayBuffer }]
   let total = 0;
+  const paths = new Set();
   for (const e of entries) {
     if (!isSafeDosPath(e.path)) return { ok: false, reason: `Unsafe path in archive: ${e.path}` };
+    const path = e.path.replace(/\\/g, '/').toUpperCase();
+    if (paths.has(path)) return { ok: false, reason: `Duplicate DOS path: ${e.path}` };
+    if (path === 'WORK' || path.startsWith('WORK/')) return { ok: false, reason: 'The WORK directory is reserved for your source files.' };
+    paths.add(path);
     total += e.data.byteLength;
   }
   if (total > MAX_TOTAL_BYTES) return { ok: false, reason: 'Installation is too large for browser storage.' };
@@ -60,10 +65,13 @@ export async function readInstallFiles(fileList, onProgress) {
     if (/\.zip$/i.test(file.name)) {
       const zip = await JSZip.loadAsync(await file.arrayBuffer());
       const names = Object.keys(zip.files).filter((n) => !zip.files[n].dir);
+      if (entries.length + names.length > MAX_ENTRIES) throw new Error('Too many files in the archive.');
       let i = 0;
       for (const name of names) {
+        const original = zip.files[name].unsafeOriginalName || name;
+        if (!isSafeDosPath(original)) throw new Error(`Unsafe path in archive: ${original}`);
         const data = await zip.files[name].async('arraybuffer');
-        entries.push({ path: name, data });
+        entries.push({ path: name.replace(/\\/g, '/'), data });
         total += data.byteLength;
         i += 1;
         if (onProgress) onProgress(i, names.length);
@@ -83,8 +91,6 @@ export async function installTurboCpp(fileList, onProgress) {
   const entries = await readInstallFiles(fileList, onProgress);
   const check = validateTcEntries(entries);
   if (!check.ok) throw new Error(check.reason);
-  await clearTcFiles();
-  await putTcFiles(entries.map((e) => ({ path: e.path, data: e.data, size: e.data.byteLength })));
   const info = {
     installedAt: Date.now(),
     exe: check.exe,
@@ -92,7 +98,7 @@ export async function installTurboCpp(fileList, onProgress) {
     count: check.count,
     bytes: check.bytes,
   };
-  await setMeta('tcInstalled', info);
+  await replaceTcInstallation(entries.map((e) => ({ path: e.path, data: e.data, size: e.data.byteLength })), info);
   return info;
 }
 
@@ -105,8 +111,7 @@ export async function getInstallInfo() {
 }
 
 export async function removeInstall() {
-  await clearTcFiles();
-  await setMeta('tcInstalled', null);
+  await replaceTcInstallation([], null);
 }
 
 // Convert a web file name to a DOS 8.3 name (uppercase, truncated).

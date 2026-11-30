@@ -606,6 +606,7 @@ function hideError() {
 }
 
 async function openFile(id) {
+  if (state.props && !(await confirmDialog('Opening another recent file restarts Turbo C++. Save all editor buffers with F2 first. Continue?'))) return;
   const rec = await touchOpened(id);
   if (!rec) return;
   state.pendingOpenId = id;
@@ -719,10 +720,11 @@ async function restartIde() {
   if (state.booting || !state.props) return;
   const info = await getInstallInfo();
   if (!info) return;
+  if (!(await confirmDialog('Restarting closes the current Turbo C++ session. Save all editor buffers with F2 first. Continue?'))) return;
   state.booting = true;
   showLoading('Restarting emulator…', 20);
   try {
-    await syncFromEmulator().catch(() => {});
+    await syncFromEmulator();
     await stopEmulator(state.props);
     state.props = null;
     $('emu-mount').innerHTML = '';
@@ -930,6 +932,19 @@ async function init() {
   });
   $('settings-reinstall').addEventListener('click', async () => {
     $('settings-dialog').close();
+    if (state.props) {
+      if (!(await confirmDialog('Replacing the installation closes the current session. Save all editor buffers with F2 first. Continue?'))) return;
+      try {
+        await syncFromEmulator();
+        stopAutosave();
+        await stopEmulator(state.props);
+        state.props = null;
+        $('emu-mount').innerHTML = '';
+      } catch (err) {
+        toast(`Could not sync before replacing: ${err.message}`, 'err');
+        return;
+      }
+    }
     setState('ide');
     $('install-panel').hidden = false;
     $('install-status').textContent = 'Choose a new Turbo C++ installation to replace the current one.';
