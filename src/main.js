@@ -23,7 +23,7 @@ const $ = (id) => document.getElementById(id);
 const state = {
   os: 'windows',
   theme: 'dark',
-  vkbPref: 'auto',
+  vkbPref: 'off',
   vkbVisible: false,
   props: null,
   dosMap: [],
@@ -745,6 +745,14 @@ function applyVkbVisibility() {
   $('vkb-toggle-btn').setAttribute('aria-pressed', String(show));
 }
 
+function setVkbPreference(pref) {
+  state.vkbPref = pref;
+  $('settings-vkb').value = pref;
+  if (pref === 'off') state.vkb?.releaseSticky();
+  applyVkbVisibility();
+  setMeta('vkbPref', pref).catch(() => toast('Keyboard preference could not be saved.', 'err'));
+}
+
 // ---------- install panel ----------
 async function handleInstallFiles(fileList) {
   const status = $('install-status');
@@ -847,9 +855,7 @@ async function init() {
   });
   $('export-btn').addEventListener('click', exportProjectZip);
   $('vkb-toggle-btn').addEventListener('click', () => {
-    state.vkbVisible = !state.vkbVisible;
-    $('vkb-dock').hidden = !state.vkbVisible;
-    $('vkb-toggle-btn').setAttribute('aria-pressed', String(state.vkbVisible));
+    setVkbPreference(state.vkbVisible ? 'off' : 'on');
     if (state.vkbVisible) setTimeout(focusEmulator, 200);
   });
   $('fullscreen-btn').addEventListener('click', async () => {
@@ -871,7 +877,11 @@ async function init() {
   $('ide-help-btn').addEventListener('click', () => $('help-dialog').showModal());
 
   // Virtual keyboard + physical-key routing (installed once)
-  state.vkb = createVirtualKeyboard($('vkb-dock'));
+  state.vkb = createVirtualKeyboard($('vkb-keys'));
+  $('vkb-close-btn').addEventListener('click', () => {
+    setVkbPreference('off');
+    focusEmulator();
+  });
   installKeyRouting({ onWrapperSave: () => saveNow() });
 
   // Install panel
@@ -915,15 +925,7 @@ async function init() {
   // Settings
   $('settings-theme').addEventListener('change', (e) => { state.theme = e.target.value; saveTheme(state.theme); });
   $('settings-os').addEventListener('change', (e) => saveOs(e.target.value));
-  $('settings-vkb').addEventListener('change', async (e) => {
-    state.vkbPref = e.target.value;
-    try {
-      await setMeta('vkbPref', state.vkbPref);
-    } catch {
-      /* ignore */
-    }
-    applyVkbVisibility();
-  });
+  $('settings-vkb').addEventListener('change', (e) => setVkbPreference(e.target.value));
   $('settings-backup').addEventListener('click', downloadBackup);
   $('settings-restore').addEventListener('click', () => $('restore-file-input').click());
   $('restore-file-input').addEventListener('change', (e) => {
