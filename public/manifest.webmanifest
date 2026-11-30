@@ -1,0 +1,27 @@
+{
+  "name": "Turbo C++ Online",
+  "short_name": "Turbo C++",
+  "description": "Your classic Turbo C++ development environment, directly in your browser. A product by DYPOL LABS.",
+  "id": "/",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#0B0D10",
+  "theme_color": "#0B0D10",
+  "author": "DYPOL LABS",
+  "icons": [
+    {
+      "src": "/icons/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    },
+    {
+      "src": "/icons/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "maskable"
+    }
+  ]
+}
